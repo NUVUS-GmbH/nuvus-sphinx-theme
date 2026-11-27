@@ -1,0 +1,33 @@
+[theme]
+inherit = "basic"
+stylesheets = [
+    "basic.css",
+    "tokens.css",
+    "nuvus.css",
+]
+sidebars = []
+pygments_style = { default = "nuvus_sphinx_theme.pygments_style.NuvusStyle" }
+
+[options]
+# Text beside the wordmark in the navbar. Empty uses the project name.
+project_label = ""
+# Show the NUVUS wordmark in the navbar.
+show_wordmark = "true"
+# Link for the wordmark. Empty links to the master document.
+logo_url = ""
+# A repository link in the navbar (GitHub, GitLab, ...).
+repository_url = ""
+# Depth of the navigation tree in the left sidebar.
+navigation_depth = "4"
+# Include hidden toctrees in the navigation.
+navigation_includehidden = "true"
+# Show the "On this page" table of contents on the right.
+show_toc = "true"
+# "system", "light" or "dark". Visitors can switch; this is the first choice.
+default_mode = "system"
+# Extra text in the footer, after the copyright. HTML allowed.
+footer_text = ""
+# Show prev/next cards at the end of each page.
+show_prev_next = "true"
+# Show a "View source" link at the end of each page.
+show_source_link = "false"

@@ -1,0 +1,686 @@
+/*
+ * sphinx-needs in the NUVUS corporate design.
+ *
+ * The theme hands this file to sphinx-needs as `needs_css`. It loads after the
+ * sphinx-needs core sheets, so `table.need.need.need` here wins over theirs at equal
+ * specificity. Colours are semantic brand tokens from tokens.css, so needs follow the
+ * light, dark and system switch.
+ *
+ * The brand has no danger colour. The red styles map to `warning`.
+ */
+
+/* ------------------------------------------------------------------ */
+/* sphinx-needs theme variables                                        */
+/* ------------------------------------------------------------------ */
+
+:root {
+  --sn-width-need-border: 1px;
+  --sn-width-need-border-row: 1px;
+  --sn-width-need-border-radius: var(--radius-lg);
+
+  --sn-color-bg-gray: var(--muted);
+  --sn-color-bg-lightgray: var(--muted);
+  --sn-color-bg-green: color-mix(in oklab, var(--success) 9%, var(--card));
+  --sn-color-bg-red: color-mix(in oklab, var(--warning) 11%, var(--card));
+  --sn-color-bg-yellow: color-mix(in oklab, var(--warning) 11%, var(--card));
+  --sn-color-bg-blue: color-mix(in oklab, var(--primary) 8%, var(--card));
+
+  --sn-color-border-lightgray: var(--border);
+  --sn-color-border-green: var(--success);
+  --sn-color-border-red: var(--warning);
+  --sn-color-border-yellow: var(--warning);
+  --sn-color-border-blue: var(--primary);
+
+  --sn-color-bar-green: var(--success);
+  --sn-color-bar-red: var(--warning);
+  --sn-color-bar-yellow: var(--warning);
+  --sn-color-bar-orange: var(--warning);
+  --sn-color-bar-blue: var(--primary);
+
+  --sn-color-need-border: var(--border);
+  --sn-color-need-row-border: var(--border);
+  --sn-color-need-bg: var(--card);
+  --sn-color-need-bg-head: transparent;
+
+  --sn-color-complete-bg-head: var(--muted);
+  --sn-color-complete-bg-foot: var(--muted);
+
+  --sn-color-table-label: var(--muted-foreground);
+  --sn-color-table-btn-border: var(--border);
+  --sn-color-table-popover-bg: var(--card);
+  --sn-color-table-popover-fg: var(--foreground);
+
+  --sn-color-debug-btn-border: var(--border);
+  --sn-color-debug-btn-on-text: var(--warning);
+  --sn-color-debug-btn-off-text: var(--primary);
+
+  --sn-color-forbidden-dead-link: var(--warning);
+
+  /* The accent bar on the left edge of a need. Set per type below. */
+  --nv-need-accent: var(--primary);
+}
+
+/* ------------------------------------------------------------------ */
+/* The need card                                                       */
+/* ------------------------------------------------------------------ */
+
+div.need_container {
+  margin: 0 0 var(--space-24);
+}
+
+table.need.need.need {
+  margin: 0;
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--sn-color-need-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--sn-color-need-bg);
+  box-shadow: var(--shadow);
+  font-size: 15px;
+  line-height: 1.6;
+  transition: box-shadow var(--motion-duration) var(--motion-easing),
+    border-color var(--motion-duration) var(--motion-easing);
+}
+
+table.need.need.need:target,
+div.need_container:target > table.need.need.need {
+  border-color: var(--ring);
+  box-shadow: 0 0 0 1px var(--ring), var(--shadow-xl);
+}
+
+table.need.need.need > tbody > tr > td {
+  padding: var(--space-16) var(--space-24);
+  border: 0;
+  background: transparent;
+}
+
+/* The accent bar sits on the first cell of every row, so a row's own background
+   (the meta strip, a style tint) never paints over it. */
+table.need.need.need > tbody > tr > td:first-child {
+  box-shadow: inset 3px 0 0 var(--nv-need-accent);
+}
+
+table.need.need.need > tbody > tr.head > td:not([rowspan]),
+table.need.need.need > tbody > tr.meta > td:not([rowspan]) {
+  border-bottom: 1px solid var(--sn-color-need-border);
+}
+
+table.need.need.need > tbody > tr.footer > td {
+  border-top: 1px solid var(--sn-color-need-border);
+}
+
+table.need.need.need > tbody > tr > td > :last-child {
+  margin-bottom: 0;
+}
+
+table.need.need.need td.content > :first-child {
+  margin-top: 0;
+}
+
+/* Accent per need type. The four classic types get their own brand colour; any other
+   type keeps the primary bar. Add your own in a custom.css:
+   table.needs_type_risk { --nv-need-accent: var(--warning); } */
+table.need.needs_type_req { --nv-need-accent: var(--primary); }
+table.need.needs_type_spec { --nv-need-accent: var(--chart-3); }
+table.need.needs_type_impl { --nv-need-accent: var(--muted-foreground); }
+table.need.needs_type_test { --nv-need-accent: var(--success); }
+
+/* ------------------------------------------------------------------ */
+/* Head: type, title, ID, collapse                                     */
+/* ------------------------------------------------------------------ */
+
+table.need.need.need > tbody > tr.head > td {
+  padding-top: var(--space-12);
+  padding-bottom: var(--space-12);
+}
+
+table.need.need.need div.needs_head > .line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4) var(--space-12);
+  min-height: 32px;
+}
+
+/* The type name is followed by a literal ": " text node. Size the wrapper to zero to
+   drop it, and give the type its own size back. */
+table.need.need.need div.needs_head > .line > span:has(> .needs_type_name) {
+  font-size: 0;
+  line-height: 0;
+}
+
+table.need.need.need .needs_type_name {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 var(--space-8);
+  border-radius: var(--radius-pill);
+  background: color-mix(in oklab, var(--nv-need-accent) 14%, transparent);
+  color: var(--foreground);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+table.need.need.need div.needs_head strong {
+  flex: 1 1 16em;
+  min-width: 0;
+  font-size: 16px;
+  font-weight: var(--type-heading-weight);
+  letter-spacing: var(--type-heading-tracking);
+  color: var(--foreground);
+  line-height: 1.35;
+}
+
+/* the span that holds the ID and the collapse button */
+table.need.need.need div.needs_head > .line > span:last-child:not(:has(> .needs_type_name)) {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  margin-left: auto;
+}
+
+.needs-id a,
+.needs_id a {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 var(--space-8);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--muted);
+  color: var(--primary);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.needs-id a:hover,
+.needs_id a:hover {
+  border-color: var(--primary);
+  text-decoration: none;
+}
+
+/* Collapse button: a quiet icon, drawn at the brand stroke */
+span.needs_collapse {
+  float: none;
+  display: inline-flex;
+  align-items: center;
+}
+
+span.needs_collapse > :is(.collapsed, .visible) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-pill);
+  color: var(--muted-foreground);
+  transition: color var(--motion-duration) var(--motion-easing),
+    background-color var(--motion-duration) var(--motion-easing);
+}
+
+span.needs_collapse > :is(.collapsed, .visible):hover {
+  color: var(--foreground);
+  background: var(--muted);
+}
+
+span.needs_collapse > .collapse_is_hidden {
+  display: none !important;
+}
+
+span.needs_collapse svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: var(--type-icon-stroke);
+}
+
+/* ------------------------------------------------------------------ */
+/* Meta: fields, tags, links                                           */
+/* ------------------------------------------------------------------ */
+
+table.need.need.need > tbody > tr.meta > td {
+  padding-top: var(--space-12);
+  padding-bottom: var(--space-12);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted-foreground);
+  background: color-mix(in oklab, var(--muted) 55%, transparent);
+}
+
+table.need.need.need div.needs_meta > .line + .line {
+  margin-top: var(--space-8);
+}
+
+/* Each field on its own line becomes a row of label/value pairs */
+table.need.need.need div.needs_meta > .line > span,
+table.need.need.need div.needs_meta > .line > span > span {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4) var(--space-24);
+}
+
+table.need.need.need div.needs_meta .line .line {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4) var(--space-8);
+  margin: 0;
+}
+
+table.need.need.need .needs_label {
+  color: var(--muted-foreground);
+}
+
+table.need.need.need .needs_meta .needs_data {
+  color: var(--foreground);
+}
+
+table.need.need.need .needs_data_container {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+/* Status: a pill with a dot */
+table.need.need.need .needs_status .needs_data {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  height: 22px;
+  padding: 0 var(--space-8);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--card);
+  font-weight: 500;
+}
+
+table.need.need.need .needs_status .needs_data::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--nv-need-accent);
+}
+
+/* Tags: pills, without the comma spacer */
+table.need.need.need .needs_tags .needs_spacer {
+  display: none;
+}
+
+table.need.need.need .needs_tags .needs_data {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 var(--space-8);
+  border-radius: var(--radius-pill);
+  background: var(--muted);
+  border: 1px solid var(--border);
+}
+
+/* Links to other needs: mono chips */
+table.need.need.need .needs_meta .links {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+table.need.need.need .needs_meta .links > span {
+  font-size: 0;
+}
+
+table.need.need.need .needs_meta .links a {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 var(--space-8);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--card);
+  color: var(--primary);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  text-decoration: none;
+}
+
+table.need.need.need .needs_meta .links a:hover {
+  border-color: var(--primary);
+}
+
+/* ------------------------------------------------------------------ */
+/* Content and footer                                                  */
+/* ------------------------------------------------------------------ */
+
+table.need.need.need > tbody > tr.content > td {
+  color: var(--foreground);
+}
+
+table.need.need.need > tbody > tr.content > td > p {
+  margin: 0 0 var(--space-12);
+}
+
+table.need.need.need > tbody > tr.footer > td {
+  padding-top: var(--space-8);
+  padding-bottom: var(--space-8);
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+
+/* Side images (focus and clean_l / clean_r layouts) */
+table.need.need.need td.side {
+  border-right: 1px solid var(--sn-color-need-border);
+  background: var(--muted);
+  color: var(--muted-foreground);
+}
+
+table.need.need.need img.needs_image {
+  border-radius: var(--radius-md);
+}
+
+/* Nested needs */
+table.need.need.need table.need.need.need {
+  box-shadow: none;
+}
+
+/* ------------------------------------------------------------------ */
+/* Need styles (:style: option)                                        */
+/* ------------------------------------------------------------------ */
+
+table.need.needs_style_green,
+table.need.needs_style_implemented { --nv-need-accent: var(--success); }
+table.need.needs_style_red,
+table.need.needs_style_open,
+table.need.needs_style_yellow,
+table.need.needs_style_in_progress { --nv-need-accent: var(--warning); }
+table.need.needs_style_blue { --nv-need-accent: var(--primary); }
+table.need.needs_style_discreet,
+table.need.needs_style_gray { --nv-need-accent: var(--border); }
+
+table.needs_style_green_border,
+table.needs_style_red_border,
+table.needs_style_yellow_border,
+table.needs_style_blue_border,
+table.needs_style_discreet_border {
+  border-width: 1px !important;
+}
+
+table.needs_style_green_border { --nv-need-accent: var(--success); }
+table.needs_style_red_border,
+table.needs_style_yellow_border { --nv-need-accent: var(--warning); }
+table.needs_style_blue_border { --nv-need-accent: var(--primary); }
+
+table.need.needs_style_clean,
+table.need.needs_style_clean > tbody > tr > td {
+  box-shadow: none !important;
+}
+
+/* The complete layout */
+table.needs_layout_complete td.head_center {
+  font-weight: var(--type-heading-weight);
+}
+
+/* ------------------------------------------------------------------ */
+/* Dead links                                                          */
+/* ------------------------------------------------------------------ */
+
+span.needs_dead_link {
+  opacity: 1;
+  color: var(--muted-foreground);
+  text-decoration: underline dotted;
+  text-underline-offset: 0.2em;
+}
+
+span.needs_dead_link.forbidden {
+  color: var(--sn-color-forbidden-dead-link);
+  text-decoration: underline wavy;
+}
+
+a.external_link::after {
+  content: "\2197";
+  margin-left: 2px;
+  font-size: 0.85em;
+}
+
+/* ------------------------------------------------------------------ */
+/* needtable                                                           */
+/* ------------------------------------------------------------------ */
+
+table.NEEDS_TABLE.NEEDS_TABLE,
+table.NEEDS_DATATABLES.NEEDS_DATATABLES {
+  margin: 0;
+  font-size: 14px;
+}
+
+div.needstable_wrapper,
+div.needstable {
+  margin: 0 0 var(--space-24);
+}
+
+table.NEEDS_TABLE td:first-child a,
+table.NEEDS_DATATABLES td:first-child a {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+table.NEEDS_TABLE td,
+table.NEEDS_DATATABLES td {
+  white-space: normal;
+}
+
+table.NEEDS_TABLE tr.needs_green > td,
+table.NEEDS_TABLE tr.needs_implemented > td { box-shadow: none; }
+
+/* Rows marked by a style get a bar on the first cell instead of a full fill */
+table.NEEDS_TABLE tr:is(.needs_green, .needs_implemented, .needs_red, .needs_open,
+  .needs_yellow, .needs_in_progress, .needs_blue) > td:first-child {
+  box-shadow: inset 3px 0 0 var(--nv-row-accent, var(--primary));
+}
+table.NEEDS_TABLE tr:is(.needs_green, .needs_implemented) { --nv-row-accent: var(--success); }
+table.NEEDS_TABLE tr:is(.needs_red, .needs_open, .needs_yellow, .needs_in_progress) { --nv-row-accent: var(--warning); }
+
+/* Interactive needtable (style: datatables) */
+div.needstable {
+  --needstable-label-color: var(--muted-foreground);
+  --needstable-border-color: var(--border);
+  --needstable-focus-color: var(--ring);
+  --needstable-hover-bg: var(--muted);
+  --needstable-current-bg: var(--primary);
+  --needstable-popover-bg: var(--card);
+  --needstable-popover-color: var(--foreground);
+}
+
+div.needstable div.needstable-controls,
+div.needstable div.needstable-footer {
+  gap: var(--space-8) var(--space-12);
+  margin: 0 0 var(--space-12);
+  font-size: 13px;
+}
+
+div.needstable div.needstable-footer {
+  margin: var(--space-12) 0 0;
+}
+
+div.needstable input.needstable-search-input {
+  height: 36px;
+  max-width: 20em;
+  padding: 0 var(--space-16);
+  border-radius: var(--radius-pill);
+  background: var(--card);
+  color: var(--foreground);
+  font-size: 14px !important;
+}
+
+div.needstable input.needstable-search-input:focus {
+  border-color: var(--ring);
+  outline: none;
+}
+
+div.needstable select.needstable-page-size-select {
+  height: 32px;
+  padding: 0 var(--space-8);
+  border-radius: var(--radius-md);
+  background: var(--card);
+  color: var(--foreground);
+}
+
+div.needstable button.needstable-button,
+div.needstable button.needstable-page,
+div.needstable details.needstable-columns > summary {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 var(--space-12);
+  border-radius: var(--radius-pill);
+  background: var(--card);
+  color: var(--foreground);
+  font-weight: 500;
+  transition: background-color var(--motion-duration) var(--motion-easing),
+    border-color var(--motion-duration) var(--motion-easing);
+}
+
+div.needstable button.needstable-page {
+  min-width: 32px;
+  justify-content: center;
+  padding: 0 var(--space-8);
+}
+
+div.needstable button.needstable-page[aria-current="page"] {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-weight: 500;
+}
+
+div.needstable div.needstable-columns-list {
+  top: calc(100% + var(--space-4));
+  gap: var(--space-4);
+  padding: var(--space-8) var(--space-12);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xl);
+}
+
+div.needstable :focus-visible {
+  outline: var(--component-focus-width) solid var(--ring);
+  outline-offset: var(--component-focus-offset);
+}
+
+div.needstable button.needstable-sort {
+  font-weight: var(--type-heading-weight);
+}
+
+div.needstable th[aria-sort] {
+  color: var(--foreground);
+}
+
+div.needstable th[aria-sort="ascending"],
+div.needstable th[aria-sort="descending"] {
+  color: var(--primary);
+}
+
+/* ------------------------------------------------------------------ */
+/* needlist                                                            */
+/* ------------------------------------------------------------------ */
+
+.body div.line-block[id^="needlist-"] {
+  margin: 0 0 var(--space-24);
+  padding: var(--space-4) 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--card);
+  font-size: 14px;
+}
+
+.body div.line-block[id^="needlist-"] > .line {
+  padding: var(--space-8) var(--space-16);
+}
+
+.body div.line-block[id^="needlist-"] > .line + .line {
+  border-top: 1px solid var(--border);
+}
+
+/* ------------------------------------------------------------------ */
+/* needflow, needsequence, needgantt, needpie                          */
+/* ------------------------------------------------------------------ */
+
+.body figure[id^="needflow-"],
+.body figure[id^="needsequence-"],
+.body figure[id^="needgantt-"],
+.body div[id^="needflow-"] {
+  margin: 0 0 var(--space-24);
+  padding: var(--space-24);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--card);
+  overflow-x: auto;
+  text-align: center;
+}
+
+.body figure[id^="needflow-"] .graphviz,
+.body figure[id^="needflow-"] p {
+  margin: 0;
+}
+
+.body figure[id^="needflow-"] img {
+  max-width: 100%;
+  border-radius: 0;
+}
+
+.body figure[id^="needflow-"] figcaption {
+  margin-top: var(--space-12);
+}
+
+/* ------------------------------------------------------------------ */
+/* Debug view, permalink, misc                                         */
+/* ------------------------------------------------------------------ */
+
+div.debug_on_layout_btn.debug_on_layout_btn,
+div.debug_off_layout_btn.debug_off_layout_btn {
+  border-width: 1px;
+  border-radius: var(--radius-pill);
+  padding: var(--space-4) var(--space-12);
+  font-size: 13px;
+}
+
+div.debug_on_layout_btn.debug_on_layout_btn::before,
+div.debug_off_layout_btn.debug_off_layout_btn::before {
+  font-size: 13px;
+}
+
+table.need .needs_meta_debug {
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+/* JSON viewer used by needservice and the debug layout */
+.json-container {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  background: var(--muted);
+  color: var(--foreground);
+  border-radius: var(--radius-md);
+}
+
+@media (max-width: 560px) {
+  table.need.need.need > tbody > tr > td {
+    padding-left: var(--space-16);
+    padding-right: var(--space-16);
+  }
+}
+
+@media print {
+  table.need.need.need {
+    box-shadow: none;
+    break-inside: avoid;
+  }
+
+  span.needs_collapse {
+    display: none;
+  }
+}

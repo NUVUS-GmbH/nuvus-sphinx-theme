@@ -1,0 +1,31 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "nuvus-sphinx-theme"
+version = "0.1.0"
+description = "Sphinx theme in the NUVUS corporate design, with first-class sphinx-needs styling."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Proprietary" }
+authors = [{ name = "NUVUS GmbH" }]
+classifiers = [
+    "Framework :: Sphinx",
+    "Framework :: Sphinx :: Theme",
+    "Programming Language :: Python :: 3",
+]
+dependencies = ["sphinx>=7.3"]
+
+[project.optional-dependencies]
+needs = ["sphinx-needs>=4"]
+docs = ["sphinx-needs>=4"]
+
+[project.entry-points."sphinx.html_themes"]
+nuvus = "nuvus_sphinx_theme"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/nuvus_sphinx_theme"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "docs", "scripts", "README.md"]

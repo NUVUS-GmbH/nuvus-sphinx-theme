@@ -1,0 +1,183 @@
+{%- extends "basic/layout.html" %}
+
+{#- ------------------------------------------------------------------ -#}
+{#- NUVUS layout: navbar, navigation, article, on-this-page, footer.   -#}
+{#- ------------------------------------------------------------------ -#}
+
+{%- set nv_label = theme_project_label or project %}
+{%- set nv_home = theme_logo_url or pathto(root_doc) %}
+{%- set nv_show_toc = theme_show_toc|tobool and display_toc and pagename not in ("search", "genindex") %}
+{%- set nv_nav = toctree(maxdepth=theme_navigation_depth|toint, collapse=False, includehidden=theme_navigation_includehidden|tobool, titles_only=True) %}
+
+{%- macro icon(name) -%}
+<svg class="nv-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+{%- if name == "sun" -%}
+<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+{%- elif name == "moon" -%}
+<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+{%- elif name == "monitor" -%}
+<rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/>
+{%- elif name == "search" -%}
+<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+{%- elif name == "menu" -%}
+<path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/>
+{%- elif name == "x" -%}
+<path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+{%- elif name == "arrow-left" -%}
+<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>
+{%- elif name == "arrow-right" -%}
+<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+{%- elif name == "git" -%}
+<circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M6 21V9a9 9 0 0 0 9 9"/>
+{%- elif name == "chevron" -%}
+<path d="m9 18 6-6-6-6"/>
+{%- endif -%}
+</svg>
+{%- endmacro %}
+
+{%- block htmltitle %}
+  <title>{% if pagename != root_doc and title %}{{ title|striptags|e }} · {% endif %}{{ docstitle|e }}</title>
+{%- endblock %}
+
+{%- block extrahead %}
+  <meta name="color-scheme" content="light dark">
+  <script>
+    /* Set the theme before the first paint, so the page never flashes the wrong one. */
+    (function () {
+      var stored = null;
+      try { stored = localStorage.getItem("nuvus-mode"); } catch (e) {}
+      var mode = stored || {{ theme_default_mode|tojson }};
+      var dark = mode === "dark" || (mode === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+      var root = document.documentElement;
+      root.dataset.mode = mode;
+      if (dark) { root.dataset.theme = "dark"; } else { root.removeAttribute("data-theme"); }
+    })();
+  </script>
+  <link rel="preload" href="{{ pathto('_static/fonts/Geist-Latin.woff2', 1) }}" as="font" type="font/woff2" crossorigin>
+  {%- if not favicon_url %}
+  <link rel="icon" type="image/png" href="{{ pathto('_static/images/favicon.png', 1) }}">
+  {%- endif %}
+  <link rel="apple-touch-icon" href="{{ pathto('_static/images/apple-touch-icon.png', 1) }}">
+  <script defer src="{{ pathto('_static/nuvus.js', 1) }}"></script>
+{%- endblock %}
+
+{%- block body_tag %}<body class="nv-body{% if nv_show_toc %} nv-has-toc{% endif %}" data-page="{{ pagename|e }}">{% endblock %}
+
+{%- block relbar1 %}{% endblock %}
+{%- block relbar2 %}{% endblock %}
+
+{%- block header %}
+<a class="nv-skip" href="#nv-main">Skip to content</a>
+<header class="nv-navbar">
+  <div class="nv-navbar__inner">
+    <button class="nv-iconbtn nv-navbar__menu" type="button" aria-label="Open navigation" aria-controls="nv-sidebar" aria-expanded="false" data-nv-menu>
+      {{ icon("menu") }}
+    </button>
+    <a class="nv-brand" href="{{ nv_home }}">
+      {%- if theme_show_wordmark|tobool %}
+      <span class="nv-wordmark" role="img" aria-label="NUVUS"></span>
+      {%- endif %}
+      {%- if logo_url %}
+      <img class="nv-brand__logo" src="{{ logo_url }}" alt="">
+      {%- endif %}
+      <span class="nv-brand__label">{{ nv_label|e }}</span>
+      {%- if version %}<span class="nv-brand__version">{{ version|e }}</span>{% endif %}
+    </a>
+
+    <div class="nv-navbar__end">
+      {%- if builder != "singlehtml" %}
+      <form class="nv-search" action="{{ pathto('search') }}" method="get" role="search">
+        {{ icon("search") }}
+        <input type="search" name="q" placeholder="Search" aria-label="Search the docs" autocomplete="off" spellcheck="false">
+        <kbd class="nv-search__key" aria-hidden="true">/</kbd>
+      </form>
+      {%- endif %}
+
+      <div class="nv-mode" role="radiogroup" aria-label="Colour theme">
+        <button type="button" role="radio" aria-checked="false" data-nv-mode="light" title="Light">{{ icon("sun") }}<span class="nv-sr">Light</span></button>
+        <button type="button" role="radio" aria-checked="false" data-nv-mode="dark" title="Dark">{{ icon("moon") }}<span class="nv-sr">Dark</span></button>
+        <button type="button" role="radio" aria-checked="false" data-nv-mode="system" title="System">{{ icon("monitor") }}<span class="nv-sr">System</span></button>
+      </div>
+
+      {%- if theme_repository_url %}
+      <a class="nv-iconbtn" href="{{ theme_repository_url }}" aria-label="Repository" title="Repository">{{ icon("git") }}</a>
+      {%- endif %}
+    </div>
+  </div>
+</header>
+{%- endblock %}
+
+{%- block content %}
+<div class="nv-shell">
+  <div class="nv-scrim" data-nv-scrim hidden></div>
+  <aside class="nv-sidebar" id="nv-sidebar" aria-label="Documentation">
+    <div class="nv-sidebar__head">
+      <span class="nv-sidebar__title">{{ nv_label|e }}</span>
+      <button class="nv-iconbtn" type="button" aria-label="Close navigation" data-nv-close>{{ icon("x") }}</button>
+    </div>
+    <nav class="nv-nav" aria-label="Main">
+      {%- if nv_nav %}
+      {{ nv_nav }}
+      {%- else %}
+      <ul><li class="toctree-l1 current"><a class="reference internal current" href="{{ pathto(root_doc) }}">{{ docstitle|e }}</a></li></ul>
+      {%- endif %}
+    </nav>
+  </aside>
+
+  <main class="nv-main" id="nv-main">
+    <article class="nv-article" role="main">
+      <div class="body">
+        {% block body %} {% endblock %}
+      </div>
+
+      {%- if theme_show_source_link|tobool and show_source and has_source and sourcename %}
+      <p class="nv-source"><a href="{{ pathto('_sources/' + sourcename, true)|e }}" rel="nofollow">View source</a></p>
+      {%- endif %}
+
+      {%- if theme_show_prev_next|tobool and (prev or next) %}
+      <nav class="nv-pager" aria-label="Pages">
+        {%- if prev %}
+        <a class="nv-pager__link nv-pager__link--prev" href="{{ prev.link|e }}" rel="prev">
+          <span class="nv-pager__dir">{{ icon("arrow-left") }} Previous</span>
+          <span class="nv-pager__title">{{ prev.title }}</span>
+        </a>
+        {%- else %}<span></span>{%- endif %}
+        {%- if next %}
+        <a class="nv-pager__link nv-pager__link--next" href="{{ next.link|e }}" rel="next">
+          <span class="nv-pager__dir">Next {{ icon("arrow-right") }}</span>
+          <span class="nv-pager__title">{{ next.title }}</span>
+        </a>
+        {%- endif %}
+      </nav>
+      {%- endif %}
+    </article>
+
+    {%- if nv_show_toc %}
+    <aside class="nv-toc" aria-label="On this page">
+      <div class="nv-toc__inner">
+        <p class="nv-toc__title">On this page</p>
+        <nav class="nv-toc__nav">{{ toc }}</nav>
+      </div>
+    </aside>
+    {%- endif %}
+  </main>
+</div>
+{%- endblock %}
+
+{%- block footer %}
+<footer class="nv-footer">
+  <div class="nv-footer__inner">
+    <div class="nv-footer__brand">
+      <span class="nv-wordmark nv-wordmark--small" role="img" aria-label="NUVUS"></span>
+    </div>
+    <div class="nv-footer__meta">
+      {%- if show_copyright and copyright %}
+      <span>{{ copyright_block() }}</span>
+      {%- endif %}
+      {%- if theme_footer_text %}<span>{{ theme_footer_text }}</span>{% endif %}
+      {%- if last_updated %}<span>Last updated {{ last_updated|e }}</span>{% endif %}
+      {%- if show_sphinx %}<span>Built with <a href="https://www.sphinx-doc.org/">Sphinx</a></span>{% endif %}
+    </div>
+  </div>
+</footer>
+{%- endblock %}
